@@ -1,0 +1,18 @@
+# Bitbucket's pipeline file - the same CI as .github/workflows/ci.yml
+# GitHub ignores this file; Bitbucket ignores the .github folder.
+
+# WHERE to run + Java 8: every step runs inside this Docker image (Maven + Java 8)
+image: maven:3.9-eclipse-temurin-8
+
+pipelines:
+  # WHEN to run: on every push, to any branch
+  default:
+    - step:
+        name: Build and test
+        # Bitbucket gets the code automatically - no checkout step needed
+        script:
+          - cd container-check
+          - mvn -B package
+        # Keep the .war after the container is thrown away
+        artifacts:
+          - container-check/target/container-check.war
