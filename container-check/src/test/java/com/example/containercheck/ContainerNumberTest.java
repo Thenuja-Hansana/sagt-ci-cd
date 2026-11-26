@@ -38,4 +38,11 @@ class ContainerNumberTest {
         assertEquals(3, ContainerNumber.checkDigit("CSQU305438"));
         assertEquals(0, ContainerNumber.checkDigit("ABCU123456"));
     }
+
+    @Test
+    void remainderTenBecomesZero() {
+        // For this number the calculation gives remainder 10, and the rule says 10 becomes 0
+        assertEquals(0, ContainerNumber.checkDigit("ABCU123454"));
+        assertTrue(ContainerNumber.isValid("ABCU1234540"));
+    }
 }
