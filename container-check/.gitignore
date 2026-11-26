@@ -1,0 +1,11 @@
+# Build output - Maven puts the .war here. Build files never go into Git.
+target/
+
+# IDE settings - personal to each developer
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+nbproject/private/
