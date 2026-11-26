@@ -32,7 +32,7 @@ public final class ContainerNumber {
             int value = Character.isDigit(c) ? c - '0' : letterValue(c);
             sum += value << i; // value multiplied by 2 to the power of its position
         }
-        return sum % 11 ; // sum % 11 % 10 
+        return sum % 11 % 10 ; // sum % 11 % 10 
     }
 
     /** A=10, B=12, C=13 ... Z=38: counts up from 10, skipping multiples of 11. */
