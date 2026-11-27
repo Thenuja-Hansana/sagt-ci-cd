@@ -1,18 +1,40 @@
-# Bitbucket's pipeline file - the same CI as .github/workflows/ci.yml
+# Bitbucket's pipeline file - the same CI/CD as .github/workflows/ci.yml + cd.yml
 # GitHub ignores this file; Bitbucket ignores the .github folder.
 
-# WHERE to run + Java 8: every step runs inside this Docker image (Maven + Java 8)
-image: maven:3.9-eclipse-temurin-8
-
-pipelines:
-  # WHEN to run: on every push, to any branch
-  default:
-    - step:
+# Reusable step definitions - written once here, used in the pipelines below
+definitions:
+  steps:
+    # CI: build and test inside a Docker container (Maven + Java 8) on Bitbucket's machines
+    - step: &build
         name: Build and test
-        # Bitbucket gets the code automatically - no checkout step needed
+        image: maven:3.9-eclipse-temurin-8
         script:
           - cd container-check
           - mvn -B package
-        # Keep the .war after the container is thrown away
+        # Keep the .war - the deploy step receives it
         artifacts:
           - container-check/target/container-check.war
+
+    # CD: deploy the .war to Tomcat, on YOUR PC (the self-hosted Windows runner)
+    - step: &deploy
+        name: Deploy to Tomcat
+        runs-on:
+          - self.hosted
+          - windows
+          - tomcat
+        script:
+          # The same deploy script as GitHub. If it fails, stop this step with an error.
+          - >
+            powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1 -WarFile container-check\target\container-check.war;
+            if ($LASTEXITCODE -ne 0) { throw "Deploy failed with exit code $LASTEXITCODE" }
+
+pipelines:
+  # Any branch except master: build and test only (no deploy)
+  default:
+    - step: *build
+
+  # master: build, test AND deploy
+  branches:
+    master:
+      - step: *build
+      - step: *deploy
