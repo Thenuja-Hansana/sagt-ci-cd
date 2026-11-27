@@ -17,6 +17,6 @@ public class HealthServlet extends HttpServlet {
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         resp.setContentType("text/plain;charset=UTF-8");
-        resp.getWriter().println("OK - version 4");
+        resp.getWriter().println("OK - version 5");
     }
 }
