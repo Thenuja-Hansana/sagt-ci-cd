@@ -1,0 +1,28 @@
+# CD pipeline: deploy the .war to Tomcat on YOUR PC (the self-hosted runner)
+# This file never starts by itself - ci.yml calls it after a successful build.
+name: CD
+
+# WHEN: only when another workflow calls it
+on: workflow_call
+
+jobs:
+  deploy:
+    # WHERE to run: a runner with these labels = your PC
+    runs-on: [self-hosted, Windows]
+
+    steps:
+      # Get the code - we need deploy/deploy.ps1
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      # Download the .war the build job saved - the exact file that passed the tests
+      - name: Download the .war
+        uses: actions/download-artifact@v8
+        with:
+          name: container-check-war
+          path: war
+
+      # Run our deploy script - the same command you ran by hand
+      - name: Deploy to Tomcat
+        shell: cmd
+        run: powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1 -WarFile war\container-check.war

@@ -32,3 +32,10 @@ jobs:
         with:
           name: container-check-war
           path: container-check/target/container-check.war
+
+
+# CD: after a successful build on master, run the deploy pipeline in cd.yml
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master'
+    uses: ./.github/workflows/cd.yml
